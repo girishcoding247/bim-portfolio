@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm typecheck && pnpm lint && pnpm build"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",
@@ -24,5 +26,10 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "description": "BIM Engineer portfolio — Next.js",
+  "engines": {
+    "node": ">=20.9.0"
   }
 }

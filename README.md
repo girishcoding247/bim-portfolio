@@ -4,10 +4,12 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Framer M
 
 ## Run locally
 
+Requires Node.js 20.9+ and pnpm 10 (`corepack enable` sets it up).
+
 ```bash
-npm install
-npm run dev      # http://localhost:3000 (placeholders visible in dev)
-npm run build    # production build check
+pnpm install
+pnpm dev        # http://localhost:3000 (placeholders visible in dev)
+pnpm check      # typecheck + lint + production build
 ```
 
 ## Editing content
