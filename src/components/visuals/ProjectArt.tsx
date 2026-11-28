@@ -2,8 +2,8 @@ import type { ProjectArt as ArtKind } from "@/content/projects";
 import { iso, pts } from "@/lib/utils";
 
 /**
- * Schematic SVG illustrations used until real project imagery is supplied.
- * Pure SVG + CSS (server component), so they cost nothing at runtime.
+ * Schematic drawings used until real project imagery is supplied.
+ * Drawn in the studio palette: charcoal line work with green accents.
  */
 const S = 50;
 const OX = 270;
@@ -12,11 +12,11 @@ const P = (x: number, y: number, z: number) => iso(x, y, z, S, OX, OY);
 const path = (...list: [number, number, number][]) => pts(list.map((c) => P(...c)));
 
 const C = {
-  line: "rgb(207 215 227 / 0.28)",
-  faint: "rgb(43 212 255 / 0.12)",
-  cyan: "#2bd4ff",
-  blue: "#3d7bff",
-  clash: "#ff6b4a",
+  line: "rgb(23 25 22 / 0.5)",
+  faint: "rgb(23 25 22 / 0.09)",
+  accent: "#8baf78",
+  ink: "#171916",
+  clash: "#c7603f",
 };
 
 function Floor({ w = 6, d = 4 }: { w?: number; d?: number }) {
@@ -37,7 +37,7 @@ function Box({ x, y, z, w, d, h, stroke = C.line }: { x: number; y: number; z: n
   const front = path([x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h], [x + w, y, z]);
   const side = path([x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h], [x, y + d, z]);
   return (
-    <g fill="rgb(43 212 255 / 0.03)" stroke={stroke} strokeWidth={0.9}>
+    <g fill="rgb(245 244 239 / 0.7)" stroke={stroke} strokeWidth={0.9}>
       <path d={top} />
       <path d={front} />
       <path d={side} />
@@ -45,21 +45,8 @@ function Box({ x, y, z, w, d, h, stroke = C.line }: { x: number; y: number; z: n
   );
 }
 
-function Pipe({ d, color = C.cyan, w = 2.4, flow = true }: { d: string; color?: string; w?: number; flow?: boolean }) {
-  return (
-    <g>
-      <path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinejoin="round" strokeOpacity={0.9} />
-      {flow && <path d={d} fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth={0.8} strokeDasharray="3 14" className="animate-flow" />}
-    </g>
-  );
-}
-
-function Label({ x, y, text }: { x: number; y: number; text: string }) {
-  return (
-    <text x={x} y={y} className="font-mono" fill="rgb(169 181 199 / 0.9)" style={{ fontSize: 9, letterSpacing: "0.12em" }}>
-      {text}
-    </text>
-  );
+function Pipe({ d, color = C.ink, w = 2.2 }: { d: string; color?: string; w?: number }) {
+  return <path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinejoin="round" strokeLinecap="round" />;
 }
 
 const scenes: Record<ArtKind, () => React.ReactNode> = {
@@ -67,32 +54,25 @@ const scenes: Record<ArtKind, () => React.ReactNode> = {
     <>
       <Floor />
       <Box x={1} y={1} z={0} w={2.2} d={1.4} h={0.5} />
-      <Box x={1.3} y={1.25} z={0.5} w={0.7} d={0.7} h={0.9} stroke="rgb(61 123 255 / 0.7)" />
-      <Box x={2.3} y={1.25} z={0.5} w={0.6} d={0.6} h={0.7} stroke="rgb(61 123 255 / 0.7)" />
+      <Box x={1.3} y={1.25} z={0.5} w={0.7} d={0.7} h={0.9} stroke={C.accent} />
+      <Box x={2.3} y={1.25} z={0.5} w={0.6} d={0.6} h={0.7} stroke={C.accent} />
       <Pipe d={path([0, 1.6, 0.9], [1.3, 1.6, 0.9], [1.3, 1.6, 1.6], [4.5, 1.6, 1.6], [4.5, 3.5, 1.6])} />
-      <Pipe d={path([0, 2.1, 0.7], [2.6, 2.1, 0.7], [2.6, 2.1, 2.1], [5.2, 2.1, 2.1], [5.2, 3.6, 2.1])} color={C.blue} w={2} />
-      <Pipe d={path([4.5, 0.4, 0], [4.5, 0.4, 2.6], [1, 0.4, 2.6])} w={1.6} flow={false} />
+      <Pipe d={path([0, 2.1, 0.7], [2.6, 2.1, 0.7], [2.6, 2.1, 2.1], [5.2, 2.1, 2.1], [5.2, 3.6, 2.1])} color={C.accent} w={2} />
+      <Pipe d={path([4.5, 0.4, 0], [4.5, 0.4, 2.6], [1, 0.4, 2.6])} w={1.2} color={C.line} />
     </>
   ),
   spec: () => (
     <>
       <Floor />
       {[0, 1, 2].map((r) => (
-        <Pipe key={r} d={path([0.4, 0.8 + r * 1.1, 1.4], [5.2, 0.8 + r * 1.1, 1.4])} color={r === 1 ? C.blue : C.cyan} w={2.6 - r * 0.4} flow={r === 0} />
+        <Pipe key={r} d={path([0.4, 0.8 + r * 1.1, 1.4], [5.2, 0.8 + r * 1.1, 1.4])} color={r === 1 ? C.accent : C.ink} w={2.4 - r * 0.4} />
       ))}
       {[1.2, 2.6, 4].map((x) => (
         <g key={x}>
-          <Box x={x} y={0.55} z={1.25} w={0.28} d={0.5} h={0.3} stroke={C.cyan} />
-          <Box x={x + 0.3} y={1.65} z={1.25} w={0.28} d={0.5} h={0.3} stroke="rgb(207 215 227 / 0.6)" />
+          <Box x={x} y={0.55} z={1.25} w={0.28} d={0.5} h={0.3} stroke={C.ink} />
+          <Box x={x + 0.3} y={1.65} z={1.25} w={0.28} d={0.5} h={0.3} stroke={C.line} />
         </g>
       ))}
-      <g className="font-mono" fill="rgb(169 181 199 / 0.85)" style={{ fontSize: 9 }}>
-        {["CLASS A1S · SS316L", "BW · SCH 10S", "FLG ASME B16.5"].map((t, i) => (
-          <text key={t} x={400} y={58 + i * 16}>
-            {t}
-          </text>
-        ))}
-      </g>
     </>
   ),
   clash: () => (
@@ -100,23 +80,21 @@ const scenes: Record<ArtKind, () => React.ReactNode> = {
       <Floor />
       <Box x={0.5} y={0.5} z={0} w={1.8} d={2.6} h={1.6} />
       <Box x={3.2} y={0.6} z={0} w={1.6} d={1.6} h={1.1} />
-      <Pipe d={path([0, 2.2, 1.9], [5.6, 2.2, 1.9])} />
-      <path d={path([2.8, 0, 1.6], [2.8, 3.8, 1.6])} stroke="rgb(207 215 227 / 0.55)" strokeWidth={7} strokeOpacity={0.35} fill="none" />
+      <Pipe d={path([0, 2.2, 1.9], [5.6, 2.2, 1.9])} color={C.ink} />
+      <path d={path([2.8, 0, 1.6], [2.8, 3.8, 1.6])} stroke={C.line} strokeWidth={7} strokeOpacity={0.25} fill="none" />
       {(() => {
         const [cx, cy] = P(2.8, 2.2, 1.85);
         return (
           <g>
-            <circle cx={cx} cy={cy} r={16} fill="none" stroke={C.clash} className="animate-pulse-soft" style={{ transformOrigin: `${cx}px ${cy}px` }} />
+            <circle cx={cx} cy={cy} r={16} fill="none" stroke={C.clash} strokeWidth={1} />
             <circle cx={cx} cy={cy} r={4} fill={C.clash} />
-            <path d={`M${cx} ${cy} L${cx + 60} ${cy - 50} L${cx + 80} ${cy - 50}`} stroke={C.clash} strokeOpacity={0.7} fill="none" />
-            <Label x={cx + 84} y={cy - 47} text="HARD CLASH · PIPE/DUCT" />
+            <path d={`M${cx} ${cy} L${cx + 60} ${cy - 50} L${cx + 80} ${cy - 50}`} stroke={C.clash} strokeOpacity={0.8} fill="none" />
           </g>
         );
       })()}
     </>
   ),
   scan: () => {
-    // deterministic pseudo point cloud
     const dots: [number, number][] = [];
     let seed = 7;
     const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
@@ -128,43 +106,45 @@ const scenes: Record<ArtKind, () => React.ReactNode> = {
     }
     return (
       <>
-        <g fill={C.cyan}>
+        <g fill={C.ink}>
           {dots.map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r={0.9} opacity={0.25 + (i % 5) * 0.1} />
+            <circle key={i} cx={x} cy={y} r={0.9} opacity={0.2 + (i % 5) * 0.1} />
           ))}
         </g>
-        <Box x={1.2} y={1.2} z={0} w={1.4} d={1} h={1.2} stroke="rgb(207 215 227 / 0.7)" />
-        <Pipe d={path([2.6, 1.7, 0.9], [4.4, 1.7, 0.9], [4.4, 1.7, 2.2], [4.4, 0, 2.2])} />
-        <Pipe d={path([0, 2.8, 1.9], [3.5, 2.8, 1.9])} color={C.blue} w={4} flow={false} />
+        <Box x={1.2} y={1.2} z={0} w={1.4} d={1} h={1.2} stroke={C.ink} />
+        <Pipe d={path([2.6, 1.7, 0.9], [4.4, 1.7, 0.9], [4.4, 1.7, 2.2], [4.4, 0, 2.2])} color={C.accent} />
+        <Pipe d={path([0, 2.8, 1.9], [3.5, 2.8, 1.9])} color={C.line} w={4} />
       </>
     );
   },
   fab: () => (
     <>
       <Floor />
-      {[0, 2, 4].map((x) => [0, 3].map((y) => <path key={`${x}${y}`} d={path([x + 0.5, y + 0.4, 0], [x + 0.5, y + 0.4, 2.8])} stroke="rgb(207 215 227 / 0.5)" strokeWidth={2} />))}
-      <path d={path([0.5, 0.4, 2.8], [4.5, 0.4, 2.8], [4.5, 3.4, 2.8], [0.5, 3.4, 2.8], [0.5, 0.4, 2.8])} stroke="rgb(207 215 227 / 0.45)" strokeWidth={1.6} fill="none" />
+      {[0, 2, 4].map((x) =>
+        [0, 3].map((y) => <path key={`${x}${y}`} d={path([x + 0.5, y + 0.4, 0], [x + 0.5, y + 0.4, 2.8])} stroke={C.line} strokeWidth={2} />),
+      )}
+      <path d={path([0.5, 0.4, 2.8], [4.5, 0.4, 2.8], [4.5, 3.4, 2.8], [0.5, 3.4, 2.8], [0.5, 0.4, 2.8])} stroke={C.line} strokeWidth={1.4} fill="none" />
       {[0, 1, 2, 3].map((i) => (
-        <Pipe key={i} d={path([0, 1 + i * 0.5, 2.3], [5.6, 1 + i * 0.5, 2.3])} color={i % 2 ? C.blue : C.cyan} w={1.8} flow={i === 0} />
+        <Pipe key={i} d={path([0, 1 + i * 0.5, 2.3], [5.6, 1 + i * 0.5, 2.3])} color={i % 2 ? C.accent : C.ink} w={1.8} />
       ))}
-      <path d={path([1.6, 0.8, 0], [3.4, 0.8, 0], [3.4, 3, 0], [1.6, 3, 0], [1.6, 0.8, 0])} stroke={C.cyan} strokeDasharray="5 4" strokeOpacity={0.6} fill="none" />
+      <path d={path([1.6, 0.8, 0], [3.4, 0.8, 0], [3.4, 3, 0], [1.6, 3, 0], [1.6, 0.8, 0])} stroke={C.accent} strokeDasharray="5 4" fill="none" />
     </>
   ),
 };
 
 export const artTitles: Record<ArtKind, string> = {
-  pcw: "PCW SKID · SUPPLY / RETURN",
-  spec: "SPEC EDITOR · CATALOG",
-  clash: "AS-BUILT ⟷ NEW DESIGN",
-  scan: "POINT CLOUD → BIM",
-  fab: "FAB · CLEANROOM UTILITIES",
+  pcw: "PCW skid · supply / return",
+  spec: "Spec editor · catalog",
+  clash: "As-built ⟷ new design",
+  scan: "Point cloud → BIM",
+  fab: "Fab · cleanroom utilities",
 };
 
 export function ProjectArt({ kind, className }: { kind: ArtKind; className?: string }) {
   return (
     <svg viewBox="0 0 600 400" className={className} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="600" height="400" fill="#08111f" />
-      <g stroke="rgb(43 212 255 / 0.05)">
+      <rect width="600" height="400" fill="#fbfaf6" />
+      <g stroke="rgb(23 25 22 / 0.05)">
         {Array.from({ length: 26 }, (_, i) => (
           <path key={`v${i}`} d={`M${i * 24} 0V400`} />
         ))}

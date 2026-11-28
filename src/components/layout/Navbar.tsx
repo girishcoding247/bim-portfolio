@@ -3,38 +3,32 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { navLinks, profile } from "@/content/site";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
-  const pathname = usePathname();
-  const onHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("home");
+  const [active, setActive] = useState("");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Highlight the section currently in view
+  // Active section indicator
   useEffect(() => {
-    if (!onHome) return;
-    const els = navLinks.map((l) => document.getElementById(l.id)).filter(Boolean) as HTMLElement[];
+    const els = navLinks.map((l) => document.getElementById(l.id)).filter((e): e is HTMLElement => !!e);
     const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
-      },
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: "-45% 0px -50% 0px" },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [onHome]);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -43,60 +37,43 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const solid = scrolled || !onHome || open;
-
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-        solid ? "border-b border-white/[0.06] bg-ink-950/85 backdrop-blur-md" : "bg-transparent",
+        "fixed inset-x-0 top-0 z-50 transition-[background,border-color] duration-700",
+        scrolled || open ? "border-b border-line bg-paper/85 backdrop-blur-md" : "border-b border-transparent",
       )}
     >
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Primary">
-        <Link href="/#home" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
-          <span className="relative grid h-9 w-9 place-items-center border border-cyan-glow/50 font-mono text-xs font-semibold text-cyan-glow transition-colors group-hover:bg-cyan-glow group-hover:text-ink-950">
+      <nav className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 sm:px-10" aria-label="Primary">
+        <Link href="/#home" onClick={() => setOpen(false)} className="group flex items-center gap-3" data-cursor="hover">
+          <span className="font-display grid h-9 w-9 place-items-center border border-ink text-[13px] font-medium tracking-tight transition-colors duration-500 group-hover:bg-accent group-hover:border-accent">
             {profile.initials}
-            <span className="absolute -top-px -right-px h-1.5 w-1.5 bg-cyan-glow" />
           </span>
-          <span className="hidden leading-tight sm:block">
-            <span className="font-display block text-sm font-semibold text-white">{profile.name}</span>
-            <span className="block font-mono text-[10px] tracking-[0.18em] text-mist-400 uppercase">BIM Engineer</span>
-          </span>
+          <span className="hidden font-mono text-[11px] tracking-[0.18em] text-ink uppercase sm:block">{profile.name}</span>
         </Link>
 
-        <ul className="hidden items-center gap-1 lg:flex">
-          {navLinks.map((l) => {
-            const isActive = onHome && active === l.id;
+        <ul className="hidden items-center gap-9 lg:flex">
+          {navLinks.map((l, i) => {
+            const isActive = active === l.id;
             return (
               <li key={l.id}>
-                <Link
-                  href={l.href}
-                  aria-current={isActive ? "true" : undefined}
-                  className={cn(
-                    "relative px-3 py-2 text-[13px] tracking-wide transition-colors",
-                    isActive ? "text-white" : "text-mist-400 hover:text-white",
-                  )}
-                >
-                  {l.label}
-                  {isActive && (
-                    <motion.span layoutId="nav-active" className="absolute inset-x-3 -bottom-0.5 h-px bg-cyan-glow" />
-                  )}
+                <Link href={l.href} aria-current={isActive ? "location" : undefined} className="group relative flex items-baseline gap-2 py-2 text-[13px] text-ink">
+                  <span className="font-mono text-[9px] text-muted">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="link-line">{l.label}</span>
+                  {isActive && <motion.span layoutId="nav-dot" className="absolute -bottom-1 left-0 right-0 mx-auto h-[3px] w-[3px] rounded-full bg-accent" />}
                 </Link>
               </li>
             );
           })}
         </ul>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/#contact"
-            className="hidden rounded-sm bg-cyan-glow px-4 py-2 text-[13px] font-semibold text-ink-950 transition-colors hover:bg-white sm:inline-flex"
-          >
-            Hire Me
+        <div className="flex items-center gap-4">
+          <Link href="/#contact" className="hidden items-center gap-2 bg-ink px-4 py-2.5 text-[13px] font-medium text-paper transition-colors duration-500 hover:bg-accent hover:text-ink sm:inline-flex">
+            Hire me
           </Link>
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center text-white lg:hidden"
+            className="grid h-10 w-10 place-items-center lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -111,38 +88,25 @@ export function Navbar() {
         {open && (
           <motion.div
             id="mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "calc(100dvh - 4rem)" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="bp-grid-dark overflow-hidden border-t border-white/[0.06] bg-ink-950 lg:hidden"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 top-16 bottom-0 bg-paper lg:hidden"
           >
-            <ul className="flex flex-col px-5 pt-6 sm:px-8">
+            <ul className="px-5 pt-8 sm:px-10">
               {navLinks.map((l, i) => (
-                <motion.li
-                  key={l.id}
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 + i * 0.04 }}
-                >
-                  <Link
-                    href={l.href}
-                    onClick={() => setOpen(false)}
-                    className="flex items-baseline gap-4 border-b border-white/[0.06] py-4 text-2xl font-display text-white"
-                  >
-                    <span className="font-mono text-xs text-cyan-glow">{String(i + 1).padStart(2, "0")}</span>
-                    {l.label}
+                <motion.li key={l.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.07, duration: 0.6 }}>
+                  <Link href={l.href} onClick={() => setOpen(false)} className="flex items-baseline justify-between border-b border-line py-5">
+                    <span className="font-display text-4xl font-medium tracking-tight text-ink">{l.label}</span>
+                    <span className="font-mono text-[11px] text-muted">{String(i + 1).padStart(2, "0")}</span>
                   </Link>
                 </motion.li>
               ))}
             </ul>
-            <div className="px-5 pt-8 sm:px-8">
-              <Link
-                href="/#contact"
-                onClick={() => setOpen(false)}
-                className="flex w-full justify-center rounded-sm bg-cyan-glow py-3.5 font-semibold text-ink-950"
-              >
-                Hire Me / Let&apos;s Collaborate
+            <div className="px-5 pt-8 sm:px-10">
+              <Link href="/#contact" onClick={() => setOpen(false)} className="flex justify-center bg-ink py-4 text-sm font-medium text-paper">
+                Hire me — let&apos;s collaborate
               </Link>
             </div>
           </motion.div>

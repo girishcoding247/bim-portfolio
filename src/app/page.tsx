@@ -6,21 +6,21 @@ import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
 import { Services } from "@/components/sections/Services";
 import { Skills } from "@/components/sections/Skills";
-import { Stats } from "@/components/sections/Stats";
-import { WhyMe } from "@/components/sections/WhyMe";
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <Stats />
       <About />
       <Skills />
       <Services />
       <Projects />
       <Experience />
-      <Credentials />
-      <WhyMe />
+      <section className="bg-paper-2 px-5 pb-28 sm:px-10">
+        <div className="mx-auto max-w-[1400px]">
+          <Credentials />
+        </div>
+      </section>
       <Contact />
     </>
   );

@@ -1,135 +1,117 @@
 @import "tailwindcss";
 
 /* ───────────────────────────────────────────────────────────
-   Design tokens — "Digital Construction" palette
-   navy/graphite base · electric cyan accent · blueprint paper
+   Design system — "Studio Drafting"
+   warm paper · charcoal ink · fresh green accent
    ─────────────────────────────────────────────────────────── */
 @theme {
-  --color-ink-950: #050a14;
-  --color-ink-900: #08111f;
-  --color-ink-850: #0b1628;
-  --color-ink-800: #0f1c31;
-  --color-ink-700: #16263f;
-  --color-graphite-600: #24344d;
-  --color-graphite-500: #3a4a63;
-  --color-mist-400: #8a98ad;
-  --color-mist-300: #a9b5c7;
-  --color-mist-200: #cfd7e3;
-  --color-paper: #f4f6f9;
-  --color-paper-200: #e8ecf2;
-  --color-cyan-glow: #2bd4ff;
-  --color-cyan-deep: #0aa5d6;
-  --color-electric: #3d7bff;
-  --color-clash: #ff6b4a;
+  --color-paper: #f5f4ef;
+  --color-paper-2: #edece6;
+  --color-surface: #fbfaf6;
+  --color-ink: #171916;
+  --color-ink-soft: #2a2d28;
+  --color-muted: #85877f;
+  --color-accent: #8baf78;
+  --color-accent-ink: #5f7f4e;
+  --color-line: #deded5;
 
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
 
-  --animate-flow: flow 2.4s linear infinite;
-  --animate-scan: scan 7s ease-in-out infinite;
-  --animate-pulse-soft: pulse-soft 2.6s ease-in-out infinite;
-
-  @keyframes flow {
-    to {
-      stroke-dashoffset: -40;
-    }
-  }
-  @keyframes scan {
-    0%,
-    100% {
-      transform: translateY(0%);
-      opacity: 0;
-    }
-    10%,
-    90% {
-      opacity: 1;
-    }
-    50% {
-      transform: translateY(100%);
-    }
-  }
-  @keyframes pulse-soft {
-    0%,
-    100% {
-      opacity: 0.35;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.15);
-    }
-  }
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-  }
+  background: var(--color-paper);
 }
 
 body {
-  background: var(--color-ink-950);
-  color: var(--color-mist-200);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--color-cyan-glow) 35%, transparent);
-  color: #fff;
+  background: color-mix(in oklab, var(--color-accent) 40%, transparent);
+  color: var(--color-ink);
 }
 
 section[id] {
-  scroll-margin-top: 72px;
+  scroll-margin-top: 64px;
 }
 
-/* Blueprint grids ------------------------------------------------ */
-.bp-grid-dark {
-  background-image:
-    linear-gradient(to right, rgb(43 212 255 / 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(43 212 255 / 0.07) 1px, transparent 1px),
-    linear-gradient(to right, rgb(43 212 255 / 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(43 212 255 / 0.03) 1px, transparent 1px);
-  background-size:
-    120px 120px,
-    120px 120px,
-    24px 24px,
-    24px 24px;
+/* Lenis recommended defaults */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
-.bp-grid-light {
+/* Blueprint paper grid — very faint */
+.bp-grid {
   background-image:
-    linear-gradient(to right, rgb(8 17 31 / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(8 17 31 / 0.06) 1px, transparent 1px),
-    linear-gradient(to right, rgb(8 17 31 / 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(8 17 31 / 0.025) 1px, transparent 1px);
-  background-size:
-    120px 120px,
-    120px 120px,
-    24px 24px,
-    24px 24px;
+    linear-gradient(to right, rgb(23 25 22 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(23 25 22 / 0.045) 1px, transparent 1px);
+  background-size: 96px 96px;
 }
 
 .mask-fade-y {
-  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
-}
-.mask-radial {
-  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
 }
 
-/* Technical corner brackets for cards */
+/* Custom cursor — only on fine pointers, JS adds .has-cursor */
+@media (hover: hover) and (pointer: fine) {
+  .has-cursor,
+  .has-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* Animated underline used on links and CTAs */
+.link-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.6s var(--ease-studio);
+}
+.link-line:hover,
+.link-line:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Hand-drawn line icons: redraw the strokes on hover */
+@keyframes redraw {
+  from {
+    stroke-dashoffset: 60;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.line-icon path,
+.line-icon line,
+.line-icon circle,
+.line-icon rect,
+.line-icon polyline {
+  stroke-dasharray: 60;
+}
+.group:hover .line-icon path,
+.group:hover .line-icon line,
+.group:hover .line-icon circle,
+.group:hover .line-icon rect,
+.group:hover .line-icon polyline {
+  animation: redraw 0.9s var(--ease-studio);
+}
+
+/* Technical corner ticks on cards */
 .corner-ticks {
   position: relative;
 }
@@ -137,11 +119,11 @@ section[id] {
 .corner-ticks::after {
   content: "";
   position: absolute;
-  width: 10px;
-  height: 10px;
-  border-color: var(--tick-color, rgb(43 212 255 / 0.55));
+  width: 8px;
+  height: 8px;
+  border-color: var(--color-accent);
   pointer-events: none;
-  transition: all 0.35s ease;
+  transition: all 0.45s var(--ease-studio);
 }
 .corner-ticks::before {
   top: -1px;
@@ -157,13 +139,19 @@ section[id] {
 }
 .corner-ticks:hover::before,
 .corner-ticks:hover::after {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 
-.text-balance {
-  text-wrap: balance;
-}
-.text-pretty {
-  text-wrap: pretty;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

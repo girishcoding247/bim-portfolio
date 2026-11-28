@@ -1,69 +1,97 @@
-import { ArrowUpRight, Clock, Download, Mail, MapPin, Phone } from "lucide-react";
+"use client";
+
+import { motion } from "framer-motion";
+import { ArrowUpRight, Download } from "lucide-react";
 import { profile } from "@/content/site";
 import { LinkedInIcon } from "@/lib/icons";
+import { MaskText } from "@/components/ui/MaskText";
 import { Reveal } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Annotation, SketchUnderline } from "@/components/ui/Sketch";
 import { ContactForm } from "./ContactForm";
 
 export function Contact() {
-  const channels = [
-    { Icon: Mail, label: "Email", value: profile.email, href: `mailto:${profile.email}` },
-    { Icon: LinkedInIcon, label: "LinkedIn", value: profile.linkedin.replace(/^https?:\/\/(www\.)?/, ""), href: profile.linkedin, external: true },
-    ...(profile.showPhone ? [{ Icon: Phone, label: "Phone", value: profile.phone, href: `tel:${profile.phone.replace(/[^+\d]/g, "")}` }] : []),
-    { Icon: MapPin, label: "Location", value: profile.location },
-    { Icon: Clock, label: "Time zone", value: `${profile.timezone} · Notice period ${profile.noticePeriod}` },
+  const socials = [
+    { label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+    { label: "LinkedIn", value: "girishguptamep", href: profile.linkedin, external: true },
   ];
 
   return (
-    <section id="contact" className="relative overflow-hidden bg-ink-950 py-24 sm:py-32">
-      <div className="bp-grid-dark mask-fade-y absolute inset-0" aria-hidden="true" />
-      <div className="absolute -bottom-40 -left-40 h-[500px] w-[500px] rounded-full bg-electric/[0.08] blur-[120px]" aria-hidden="true" />
-      <div className="relative mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-        <div>
-          <SectionHeading
-            index="08"
-            label="Contact"
-            title="Let's coordinate your next project."
-            intro="Whether you need BIM support on a live project or you're hiring for your team, tell me what you're working on and I'll get back to you."
-          />
-          <Reveal delay={0.1}>
-            <ul className="mt-10 divide-y divide-white/[0.06] border-y border-white/[0.06]">
-              {channels.map(({ Icon, label, value, href, ...c }) => (
-                <li key={label} className="flex items-center gap-4 py-4">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center border border-white/10 text-cyan-glow">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-mono text-[10px] tracking-[0.18em] text-mist-400 uppercase">{label}</p>
-                    {href ? (
-                      <a
-                        href={href}
-                        {...("external" in c && c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className="group inline-flex items-center gap-1 truncate text-[15px] text-white transition-colors hover:text-cyan-glow"
-                      >
-                        {value}
-                        {"external" in c && c.external && <ArrowUpRight className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100" aria-hidden="true" />}
-                      </a>
-                    ) : (
-                      <p className="text-[15px] text-white">{value}</p>
-                    )}
-                  </div>
+    <section id="contact" className="relative overflow-hidden border-t border-line bg-paper pt-28 pb-14 sm:pt-40">
+      <div className="bp-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
+
+      <div className="relative mx-auto max-w-[1400px] px-5 sm:px-10">
+        <div className="flex items-center gap-4">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-muted">07</span>
+          <span className="h-px w-12 bg-line" aria-hidden="true" />
+          <span className="font-mono text-[11px] tracking-[0.2em] text-muted uppercase">Contact</span>
+        </div>
+
+        <MaskText
+          as="h2"
+          inView
+          lines={["Let’s build something", <span key="p" className="relative inline-block text-accent-ink">precise<SketchUnderline delay={0.6} /></span>, "together."]}
+          className="font-display mt-10 text-[3rem] leading-[0.98] font-medium tracking-[-0.045em] text-ink sm:text-[5.5rem] lg:text-[7.5rem]"
+        />
+
+        <div className="mt-20 grid gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+          <div>
+            <Reveal>
+              <p className="font-display text-2xl leading-snug font-medium tracking-tight text-ink text-balance sm:text-3xl">
+                Whether you need BIM support on a live project or you are hiring for your team, tell me what you are building.
+              </p>
+            </Reveal>
+
+            <ul className="mt-14 divide-y divide-line border-y border-line">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <motion.a
+                    href={s.href}
+                    {...(s.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    data-cursor="hover"
+                    className="group flex items-center justify-between py-6"
+                    whileHover={{ x: 8 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 26 }}
+                  >
+                    <span className="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">{s.label}</span>
+                    <span className="flex items-center gap-2 text-lg text-ink transition-colors duration-500 group-hover:text-accent-ink">
+                      {s.value} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </motion.a>
                 </li>
               ))}
+              <li className="flex items-center justify-between py-6">
+                <span className="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">Location</span>
+                <span className="text-lg text-ink">{profile.location}</span>
+              </li>
             </ul>
-            <a
-              href={profile.cvPath}
-              download
-              className="mt-8 inline-flex items-center gap-2 text-sm text-mist-200 underline-offset-4 transition-colors hover:text-cyan-glow hover:underline"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" /> Download my CV (PDF)
-            </a>
+
+            <div className="mt-10 flex flex-wrap gap-x-10 gap-y-6">
+              <a href={profile.cvPath} download data-cursor="hover" className="link-line inline-flex items-center gap-2 text-sm font-medium text-ink">
+                <Download className="h-4 w-4" aria-hidden="true" /> Download CV
+              </a>
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="link-line inline-flex items-center gap-2 text-sm font-medium text-ink">
+                <LinkedInIcon className="h-4 w-4" /> LinkedIn
+              </a>
+            </div>
+
+            <div className="mt-14 flex flex-wrap gap-x-10 gap-y-5 border-t border-line pt-8">
+              <Annotation label="Time zone" value={profile.timezone} />
+              <Annotation label="Notice period" value={profile.noticePeriod} delay={0.1} />
+            </div>
+          </div>
+
+          <Reveal delay={0.1}>
+            <ContactForm />
           </Reveal>
         </div>
 
-        <Reveal delay={0.1}>
-          <ContactForm />
-        </Reveal>
+        {/* Closing statement */}
+        <div className="mt-32 flex flex-col gap-6 border-t border-ink pt-8 sm:flex-row sm:items-end sm:justify-between">
+          <p className="font-display max-w-2xl text-2xl leading-snug font-medium tracking-tight text-ink sm:text-3xl">
+            Accurate models. Clear coordination. Delivered on time.
+          </p>
+          <p className="font-mono text-[10px] tracking-[0.18em] text-muted uppercase">© {profile.name}</p>
+        </div>
       </div>
     </section>
   );

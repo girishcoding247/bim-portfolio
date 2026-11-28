@@ -1,12 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore, useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { HeroWireframe } from "./HeroWireframe";
 
-/** Three.js is loaded only on the client, after the hero text has painted. */
-const BimScene = dynamic(() => import("@/components/three/BimScene"), {
+/** Three.js and Drei are only fetched in the browser, after the hero text has painted. */
+const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
   ssr: false,
   loading: () => <HeroWireframe />,
 });
@@ -20,10 +20,22 @@ function hasWebGL() {
   }
 }
 
-/** Renders the 3D model when WebGL is available, the SVG drawing otherwise. */
+/** Simplified scene on small screens (lighter geometry, no shadows). */
+function useIsSmall() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia("(max-width: 767px)");
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(max-width: 767px)").matches,
+    () => false,
+  );
+}
+
 export function HeroVisual() {
   const reduced = useReducedMotion() ?? false;
-  // Server render and first paint use the SVG; the client swaps to WebGL if supported.
+  const small = useIsSmall();
   const webgl = useSyncExternalStore(
     () => () => {},
     () => hasWebGL(),
@@ -32,7 +44,7 @@ export function HeroVisual() {
   const [visible, setVisible] = useState(true);
   const wrap = useRef<HTMLDivElement>(null);
 
-  // Pause the render loop while the hero is off-screen to save battery.
+  // Pause rendering while the hero is off-screen.
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -43,11 +55,7 @@ export function HeroVisual() {
 
   return (
     <div ref={wrap} className="absolute inset-0">
-      {!webgl ? (
-        <HeroWireframe />
-      ) : (
-        <BimScene reduced={reduced} visible={visible} />
-      )}
+      {!webgl ? <HeroWireframe /> : <HeroScene reduced={reduced} visible={visible} simple={small} />}
     </div>
   );
 }

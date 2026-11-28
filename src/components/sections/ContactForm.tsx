@@ -1,17 +1,18 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Briefcase, CircleCheck, Handshake, LoaderCircle, Mail, Send } from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { profile } from "@/content/site";
 import { bodyFor, freelanceServices, subjectFor, timelines, validate, type ContactPayload, type InquiryType } from "@/lib/contact";
 import { cn } from "@/lib/utils";
+import { Magnetic } from "@/components/ui/Magnetic";
 
 type Status = "idle" | "sending" | "sent" | "mailto" | "error";
 
 const field =
-  "w-full border border-white/10 bg-ink-950/60 px-4 py-3 text-sm text-white placeholder:text-mist-400/60 transition-colors focus:border-cyan-glow focus:outline-none";
-const labelCls = "mb-2 block font-mono text-[10.5px] tracking-[0.16em] text-mist-400 uppercase";
+  "peer w-full border-0 border-b border-ink/25 bg-transparent px-0 py-3 text-base text-ink placeholder:text-muted/60 transition-colors duration-500 focus:border-accent focus:outline-none focus:ring-0 focus-visible:outline-none";
+const label = "mb-1 block font-mono text-[10px] tracking-[0.2em] text-muted uppercase";
 
 export function ContactForm() {
   const [type, setType] = useState<InquiryType>("freelance");
@@ -21,7 +22,8 @@ export function ContactForm() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const payload = { type, ...Object.fromEntries(fd.entries()) } as ContactPayload;
     const v = validate(payload);
     setErrors(v);
@@ -31,15 +33,11 @@ export function ContactForm() {
     setMailto(href);
     setStatus("sending");
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.ok) {
         setStatus("sent");
-        (e.target as HTMLFormElement).reset();
+        form.reset();
       } else if (json.fallback === "mailto") {
         setStatus("mailto");
         window.location.href = href;
@@ -55,21 +53,21 @@ export function ContactForm() {
 
   const err = (k: string) =>
     errors[k] ? (
-      <p id={`${k}-error`} className="mt-1.5 text-xs text-clash">
+      <p className="mt-2 text-xs text-accent-ink" role="alert">
         {errors[k]}
       </p>
     ) : null;
 
   return (
-    <div className="corner-ticks border border-white/[0.08] bg-ink-900/80 p-6 backdrop-blur-sm sm:p-8">
-      {/* Inquiry type */}
-      <div role="radiogroup" aria-label="Inquiry type" className="grid grid-cols-2 gap-2">
+    <div>
+      {/* Inquiry type switch */}
+      <div role="radiogroup" aria-label="Inquiry type" className="flex flex-wrap gap-2">
         {(
           [
-            { v: "freelance", label: "Freelance project", Icon: Handshake },
-            { v: "employment", label: "Employment opportunity", Icon: Briefcase },
+            { v: "freelance", label: "Freelance project" },
+            { v: "employment", label: "Employment opportunity" },
           ] as const
-        ).map(({ v, label, Icon }) => (
+        ).map(({ v, label: l }) => (
           <button
             key={v}
             type="button"
@@ -77,36 +75,33 @@ export function ContactForm() {
             aria-checked={type === v}
             onClick={() => setType(v)}
             className={cn(
-              "flex items-center justify-center gap-2 border px-3 py-3 text-[13px] font-medium transition-all sm:justify-start sm:px-4",
-              type === v
-                ? "border-cyan-glow bg-cyan-glow/[0.08] text-white"
-                : "border-white/10 text-mist-400 hover:border-white/25 hover:text-white",
+              "border px-4 py-2.5 text-[13px] transition-all duration-500",
+              type === v ? "border-ink bg-ink text-paper" : "border-line text-muted hover:border-ink hover:text-ink",
             )}
           >
-            <Icon className={cn("h-4 w-4 shrink-0", type === v && "text-cyan-glow")} aria-hidden="true" />
-            {label}
+            {l}
           </button>
         ))}
       </div>
 
-      <form onSubmit={onSubmit} noValidate className="mt-6 grid gap-5 sm:grid-cols-2">
+      <form onSubmit={onSubmit} noValidate className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className={labelCls}>
+          <label htmlFor="name" className={label}>
             Name *
           </label>
-          <input id="name" name="name" autoComplete="name" className={field} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
+          <input id="name" name="name" autoComplete="name" className={field} aria-invalid={!!errors.name} />
           {err("name")}
         </div>
         <div>
-          <label htmlFor="email" className={labelCls}>
+          <label htmlFor="email" className={label}>
             Email *
           </label>
-          <input id="email" name="email" type="email" autoComplete="email" className={field} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} />
+          <input id="email" name="email" type="email" autoComplete="email" className={field} aria-invalid={!!errors.email} />
           {err("email")}
         </div>
-        <div className={type === "employment" ? "sm:col-span-1" : "sm:col-span-2"}>
-          <label htmlFor="company" className={labelCls}>
-            Company / Organisation
+        <div>
+          <label htmlFor="company" className={label}>
+            Company / organisation
           </label>
           <input id="company" name="company" autoComplete="organization" className={field} />
         </div>
@@ -114,10 +109,10 @@ export function ContactForm() {
         {type === "freelance" ? (
           <>
             <div>
-              <label htmlFor="service" className={labelCls}>
+              <label htmlFor="service" className={label}>
                 Service needed
               </label>
-              <select id="service" name="service" className={field} defaultValue="">
+              <select id="service" name="service" className={cn(field, "appearance-none")} defaultValue="">
                 <option value="" disabled>
                   Select a service
                 </option>
@@ -127,10 +122,10 @@ export function ContactForm() {
               </select>
             </div>
             <div>
-              <label htmlFor="timeline" className={labelCls}>
+              <label htmlFor="timeline" className={label}>
                 Timeline
               </label>
-              <select id="timeline" name="timeline" className={field} defaultValue="">
+              <select id="timeline" name="timeline" className={cn(field, "appearance-none")} defaultValue="">
                 <option value="" disabled>
                   Select timeline
                 </option>
@@ -141,30 +136,25 @@ export function ContactForm() {
             </div>
           </>
         ) : (
-          <div>
-            <label htmlFor="role" className={labelCls}>
-              Role / Position
+          <div className="sm:col-span-2">
+            <label htmlFor="role" className={label}>
+              Role / position
             </label>
             <input id="role" name="role" placeholder="e.g. Senior BIM Engineer — Piping" className={field} />
           </div>
         )}
 
         <div className="sm:col-span-2">
-          <label htmlFor="message" className={labelCls}>
+          <label htmlFor="message" className={label}>
             {type === "freelance" ? "Project details *" : "Opportunity details *"}
           </label>
           <textarea
             id="message"
             name="message"
-            rows={5}
-            className={cn(field, "resize-y")}
-            placeholder={
-              type === "freelance"
-                ? "Scope, disciplines, LOD, software, deliverables and deadline…"
-                : "Role, location / remote, team and start date…"
-            }
+            rows={4}
+            className={cn(field, "resize-none")}
+            placeholder={type === "freelance" ? "Scope, disciplines, LOD, software and deadline…" : "Role, location or remote, team and start date…"}
             aria-invalid={!!errors.message}
-            aria-describedby={errors.message ? "message-error" : undefined}
           />
           {err("message")}
         </div>
@@ -175,53 +165,40 @@ export function ContactForm() {
           <input id="website" name="website" tabIndex={-1} autoComplete="off" />
         </div>
 
-        <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="submit"
-            disabled={status === "sending"}
-            className="inline-flex items-center justify-center gap-2 bg-cyan-glow px-6 py-3.5 text-sm font-semibold text-ink-950 transition-colors hover:bg-white disabled:opacity-60"
-          >
-            {status === "sending" ? (
-              <>
-                <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending…
-              </>
-            ) : (
-              <>
-                Send message <Send className="h-4 w-4" aria-hidden="true" />
-              </>
-            )}
-          </button>
-          <p className="text-xs text-mist-400">Typically replies within 24–48 hours.</p>
+        <div className="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+          <Magnetic>
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className="group inline-flex items-center gap-3 bg-ink px-8 py-4 text-sm font-medium text-paper transition-colors duration-500 hover:bg-accent hover:text-ink disabled:opacity-60"
+            >
+              {status === "sending" ? (
+                <>
+                  <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending…
+                </>
+              ) : (
+                <>
+                  Send message <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
+                </>
+              )}
+            </button>
+          </Magnetic>
+          <p className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">Replies within 24–48 hours</p>
         </div>
       </form>
 
       <div aria-live="polite">
         <AnimatePresence>
           {status !== "idle" && status !== "sending" && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className={cn(
-                "mt-6 flex items-start gap-3 border px-4 py-3 text-sm",
-                status === "error" ? "border-clash/40 text-clash" : "border-cyan-glow/30 text-mist-200",
-              )}
-            >
-              {status === "sent" && (
-                <>
-                  <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-cyan-glow" aria-hidden="true" /> Thank you — your message has been sent.
-                </>
-              )}
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-8 border-l-2 border-accent bg-surface px-5 py-4 text-sm text-ink-soft">
+              {status === "sent" && "Thank you — your message has been sent."}
               {status === "mailto" && (
                 <>
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-cyan-glow" aria-hidden="true" />
-                  <span>
-                    Your email app should open with the message pre-filled. If it didn&apos;t,{" "}
-                    <a href={mailto} className="text-cyan-glow underline underline-offset-4">
-                      click here
-                    </a>{" "}
-                    or write to <a href={`mailto:${profile.email}`} className="text-white underline underline-offset-4">{profile.email}</a>.
-                  </span>
+                  Your email app should open with the message ready. If not,{" "}
+                  <a href={mailto} className="link-line text-ink">
+                    click here
+                  </a>{" "}
+                  or write to {profile.email}.
                 </>
               )}
               {status === "error" && <>Something went wrong. Please check the form or email {profile.email} directly.</>}
