@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { projects } from "@/content/projects";
 import { cn } from "@/lib/utils";
+import { TiltCard } from "@/components/ui/TiltCard";
 import { ProjectMedia } from "@/components/visuals/ProjectMedia";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -22,6 +23,7 @@ export function Projects() {
             const featured = i < 2;
             return (
               <Reveal key={p.slug} delay={(i % 3) * 0.08} className={cn(featured ? "lg:col-span-3" : "lg:col-span-2", i === 4 && "md:col-span-2 lg:col-span-2")}>
+                <TiltCard className="h-full">
                 <Link
                   href={`/projects/${p.slug}`}
                   className="group corner-ticks relative block h-full overflow-hidden border border-white/[0.08] bg-ink-900 transition-colors duration-500 hover:border-cyan-glow/40 focus-visible:outline-2 focus-visible:outline-cyan-glow"
@@ -54,6 +56,7 @@ export function Projects() {
                     </div>
                   </div>
                 </Link>
+                </TiltCard>
               </Reveal>
             );
           })}
