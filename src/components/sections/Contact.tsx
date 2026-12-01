@@ -21,7 +21,7 @@ export function Contact() {
 
       <div className="relative mx-auto max-w-[1400px] px-5 sm:px-10">
         <div className="flex items-center gap-4">
-          <span className="font-mono text-[11px] tracking-[0.2em] text-muted">07</span>
+          <span className="font-mono text-[11px] tracking-[0.2em] text-muted">08</span>
           <span className="h-px w-12 bg-line" aria-hidden="true" />
           <span className="font-mono text-[11px] tracking-[0.2em] text-muted uppercase">Contact</span>
         </div>

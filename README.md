@@ -40,3 +40,16 @@ Values beginning with `TODO` are hidden in production and highlighted in develop
 1. Push this repo to GitHub.
 2. Import it in Vercel (framework auto-detected: Next.js, no extra config).
 3. Add env vars: `NEXT_PUBLIC_SITE_URL`, and optionally `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`.
+
+## Plant 3D tutorials and learner accounts
+
+The `/tutorials` section is free but requires a learner account. Lesson content is rendered on the server only after a valid session, so signed-out visitors never receive it.
+
+- **Content:** `src/content/tutorials.ts` (lessons, steps and tips)
+- **Accounts:** Auth.js (credentials, JWT sessions) with passwords hashed by bcrypt
+- **Storage:** Vercel Postgres (Neon). The `users` table is created automatically on first sign-up (`src/lib/db.ts`).
+
+Setup on Vercel:
+1. Add the **Postgres (Neon)** integration to the project (Storage tab). This sets `DATABASE_URL`.
+2. Add `AUTH_SECRET` as an environment variable. Generate it locally with `openssl rand -base64 32`.
+3. Redeploy. For local testing, put the same values in `.env.local`.
