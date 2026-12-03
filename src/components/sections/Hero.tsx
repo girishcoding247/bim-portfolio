@@ -65,11 +65,11 @@ export function Hero() {
               transition={{ duration: 1, delay: 1.15, ease }}
               className="mt-10 flex flex-wrap items-center gap-4"
             >
-              <Button href="/#projects" icon={<ArrowUpRight className="h-4 w-4" />}>
-                Explore My Work
+              <Button href="/#tutorials" icon={<ArrowUpRight className="h-4 w-4" />}>
+                Watch the tutorials
               </Button>
               <Button href="/#contact" variant="outline">
-                Contact Me
+                Contact me
               </Button>
             </motion.div>
 

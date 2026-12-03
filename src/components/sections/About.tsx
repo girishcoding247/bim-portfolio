@@ -58,7 +58,7 @@ export function About() {
         </div>
 
         <div>
-          <SectionHeading index="02" label="About" title={["Precision-modelled", "systems, coordinated", "before they reach site."]} />
+          <SectionHeading index="01" label="About" title={["Precision-modelled", "systems, coordinated", "before they reach site."]} />
 
           <div className="mt-14 space-y-6 text-[1.05rem] leading-[1.75] text-ink-soft">
             {about.paragraphs.map((p, i) => (

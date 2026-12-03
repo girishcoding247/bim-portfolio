@@ -43,7 +43,7 @@ export function Experience() {
     <section id="experience" className="relative border-t border-line bg-paper-2 py-28 sm:py-40">
       <div className="mx-auto max-w-[1400px] px-5 sm:px-10">
         <SectionHeading
-          index="07"
+          index="06"
           label="Experience"
           title={["From project lead to", "Plant 3D", "administrator."]}
         />

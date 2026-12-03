@@ -42,12 +42,21 @@ export const profile = {
 };
 
 export const hero = {
-  eyebrow: "BIM · Digital Construction · Industrial Utilities",
-  headline: ["Engineering the Future", "Through BIM."],
+  eyebrow: "Plant 3D · Revit MEP · Piping BIM",
+  headline: ["Learn Plant 3D", "from a working", "piping engineer."],
   supporting:
-    "Transforming complex architectural and engineering concepts into intelligent, coordinated, and construction-ready BIM solutions.",
+    "I'm Girish, a piping and MEP BIM engineer. I make video tutorials on the Plant 3D and Revit workflows I use on semiconductor, pharmaceutical and industrial projects.",
   intro:
-    "I'm Girish — a Mechanical Engineer with ~4.5 years delivering Plant 3D and Revit MEP models for semiconductor, pharmaceutical and industrial facilities, from spec-driven piping to 50 mm-tolerance clash coordination.",
+    "Over ~4.5 years I've built spec-driven piping models, coordinated Revit MEP and run 50 mm clash sweeps. The tutorials show how those models are actually built, step by step.",
+};
+
+/**
+ * YouTube channel. Leave as TODO until the channel exists — the link and
+ * subscribe buttons are hidden while this is a placeholder.
+ */
+export const youtube = {
+  channelUrl: "TODO: https://www.youtube.com/@your-channel",
+  channelName: "TODO: channel name",
 };
 
 /** Real figures taken from your CV. Edit or remove freely. */
@@ -75,9 +84,9 @@ export const about = {
 
 export const navLinks = [
   { label: "About", href: "/#about", id: "about" },
+  { label: "Tutorials", href: "/#tutorials", id: "tutorials" },
   { label: "Expertise", href: "/#skills", id: "skills" },
   { label: "Projects", href: "/#projects", id: "projects" },
-  { label: "Tutorials", href: "/#tutorials", id: "tutorials" },
   { label: "Experience", href: "/#experience", id: "experience" },
   { label: "Contact", href: "/#contact", id: "contact" },
 ];

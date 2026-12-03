@@ -1,12 +1,15 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { connection } from "next/server";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { auth } from "@/auth";
-import { getLesson, lessons } from "@/content/tutorials";
+import { getLesson, lessons, requiresAccount } from "@/content/tutorials";
+import { youtube } from "@/content/site";
+import { isTodo } from "@/lib/utils";
 import { Reveal } from "@/components/ui/Reveal";
+import { VideoEmbed } from "@/components/tutorials/VideoEmbed";
 
 export function generateStaticParams() {
   return lessons.map((l) => ({ slug: l.slug }));
@@ -19,17 +22,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: lesson.title,
     description: lesson.summary,
-    robots: { index: false, follow: false },
+    alternates: { canonical: `/tutorials/${lesson.slug}` },
   };
 }
 
 async function LessonContent({ slug }: { slug: string }) {
   await connection();
-  const session = await auth();
-  if (!session?.user) redirect(`/sign-up?from=${encodeURIComponent(`/tutorials/${slug}`)}`);
-
   const lesson = getLesson(slug);
   if (!lesson) notFound();
+
+  // Advanced lessons need a signed-in account; everything else is free.
+  if (requiresAccount(lesson)) {
+    const session = await auth();
+    if (!session?.user) redirect(`/sign-up?from=${encodeURIComponent(`/tutorials/${slug}`)}`);
+  }
+
   const idx = lessons.findIndex((l) => l.slug === slug);
   const prev = lessons[idx - 1];
   const next = lessons[idx + 1];
@@ -37,10 +44,10 @@ async function LessonContent({ slug }: { slug: string }) {
   return (
     <article>
       <Link href="/tutorials" className="link-line inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted uppercase hover:text-ink">
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> All lessons
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> All tutorials
       </Link>
 
-      <header className="mt-12 border-b border-line pb-12">
+      <header className="mt-12">
         <p className="font-mono text-[11px] tracking-[0.2em] text-accent-ink uppercase">
           Lesson {String(lesson.order).padStart(2, "0")} · {lesson.level} · {lesson.minutes} min
         </p>
@@ -48,10 +55,17 @@ async function LessonContent({ slug }: { slug: string }) {
         <p className="mt-7 max-w-2xl text-lg leading-relaxed text-muted text-pretty">{lesson.summary}</p>
       </header>
 
-      <Reveal className="mt-12 grid gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-        <div>
-          <p className="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">By the end you will</p>
-        </div>
+      <Reveal className="mt-12">
+        <VideoEmbed youtubeId={lesson.youtubeId} title={lesson.title} />
+        {!isTodo(youtube.channelUrl) && (
+          <Link href={youtube.channelUrl} target="_blank" rel="noopener noreferrer" className="link-line mt-5 inline-flex items-center gap-2 text-sm text-ink">
+            Watch more on {youtube.channelName} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        )}
+      </Reveal>
+
+      <Reveal className="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+        <p className="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">By the end you will</p>
         <ul className="space-y-4">
           {lesson.objectives.map((o) => (
             <li key={o} className="flex gap-4 text-[16px] leading-relaxed text-ink-soft">
@@ -62,11 +76,11 @@ async function LessonContent({ slug }: { slug: string }) {
         </ul>
       </Reveal>
 
-      <div className="mt-16 space-y-20">
+      <div className="mt-16 space-y-16">
         {lesson.sections.map((s, i) => (
           <Reveal key={s.heading} className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
             <div>
-              <p className="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">Part {i + 1}</p>
+              <p className="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">Notes {i + 1}</p>
               <h2 className="font-display mt-3 text-3xl leading-tight font-medium tracking-tight text-ink">{s.heading}</h2>
             </div>
             <div>
@@ -90,7 +104,7 @@ async function LessonContent({ slug }: { slug: string }) {
         ))}
       </div>
 
-      <Reveal className="mt-20 border-l-2 border-accent bg-surface p-8 sm:p-10">
+      <Reveal className="mt-16 border-l-2 border-accent bg-surface p-8 sm:p-10">
         <p className="font-mono text-[10px] tracking-[0.2em] text-accent-ink uppercase">Practical tips</p>
         <ul className="mt-5 space-y-4">
           {lesson.tips.map((t) => (

@@ -19,7 +19,7 @@ async function SignUpContent({ searchParams }: { searchParams: Promise<{ from?: 
           <p className="font-mono text-[11px] tracking-[0.2em] text-accent-ink uppercase">Plant 3D tutorials</p>
           <h1 className="font-display mt-5 text-5xl leading-[1] font-medium tracking-[-0.04em] text-ink sm:text-6xl">Create your free account</h1>
           <p className="mt-8 max-w-md text-lg leading-relaxed text-muted">
-            Sign up once to open the lessons. Your account only stores your name, email and an encrypted password. It is used to sign you in, nothing else.
+            Advanced lessons need a free account. Beginner and intermediate tutorials are free to watch without one. Your account only stores your name, email and an encrypted password. It is used to sign you in, nothing else.
           </p>
         </div>
         <div className="border-t border-ink pt-10">

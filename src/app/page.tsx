@@ -13,10 +13,10 @@ export default function Home() {
     <>
       <Hero />
       <About />
+      <Tutorials />
       <Skills />
       <Services />
       <Projects />
-      <Tutorials />
       <Experience />
       <section className="bg-paper-2 px-5 pb-28 sm:px-10">
         <div className="mx-auto max-w-[1400px]">

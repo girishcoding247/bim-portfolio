@@ -3,11 +3,15 @@
  * Draft written from general AutoCAD Plant 3D workflows. Review each lesson against
  * your own practice and the current software version before publishing.
  */
+export type Level = "Beginner" | "Intermediate" | "Advanced";
+
 export type Lesson = {
   slug: string;
   order: number;
   title: string;
-  level: "Beginner" | "Intermediate";
+  level: Level;
+  /** YouTube video ID (the part after ?v=). "TODO" until the video is uploaded. */
+  youtubeId: string;
   minutes: number;
   summary: string;
   objectives: string[];
@@ -16,14 +20,19 @@ export type Lesson = {
 };
 
 export const course = {
-  title: "AutoCAD Plant 3D — Learn the workflow",
+  title: "AutoCAD Plant 3D tutorials",
   intro:
-    "Five free lessons that take you from your first project to a clean isometric drawing and material take-off. Each lesson is short, practical and built around the way piping teams actually work.",
+    "Video tutorials on the Plant 3D workflow I use on real piping and MEP projects: project setup, specifications, routing, isometrics and material take-off. Beginner and intermediate lessons are free. Advanced lessons need a free account.",
 };
+
+/** Lessons at this level or above need a signed-in account. */
+export const SIGN_IN_LEVELS: Level[] = ["Advanced"];
+export const requiresAccount = (lesson: Lesson) => SIGN_IN_LEVELS.includes(lesson.level);
 
 export const lessons: Lesson[] = [
   {
     slug: "interface-and-project-setup",
+    youtubeId: "TODO",
     order: 1,
     title: "Getting to know the workspace and starting a project",
     level: "Beginner",
@@ -62,6 +71,7 @@ export const lessons: Lesson[] = [
   },
   {
     slug: "specifications-and-catalogs",
+    youtubeId: "TODO",
     order: 2,
     title: "Specifications and the Spec Editor",
     level: "Beginner",
@@ -100,6 +110,7 @@ export const lessons: Lesson[] = [
   },
   {
     slug: "routing-pipes",
+    youtubeId: "TODO",
     order: 3,
     title: "Routing pipes and placing components",
     level: "Beginner",
@@ -142,6 +153,7 @@ export const lessons: Lesson[] = [
   },
   {
     slug: "isometrics-and-drawings",
+    youtubeId: "TODO",
     order: 4,
     title: "Creating isometric drawings",
     level: "Intermediate",
@@ -183,6 +195,7 @@ export const lessons: Lesson[] = [
   },
   {
     slug: "material-take-off",
+    youtubeId: "TODO",
     order: 5,
     title: "Material take-off (MTO) and reports",
     level: "Intermediate",
@@ -217,6 +230,29 @@ export const lessons: Lesson[] = [
       "Agree the report template with procurement at the start of a job, not at the end.",
       "Always keep the model revision and the report date together, so everyone knows which version the numbers came from.",
     ],
+  },
+  {
+    slug: "advanced-spec-library",
+    order: 6,
+    title: "Advanced: building a specification library",
+    level: "Advanced",
+    youtubeId: "TODO",
+    minutes: 25,
+    summary: "Build and maintain a company specification library that stays consistent across projects. Outline only — replace with the finished lesson.",
+    objectives: [
+      "Structure a specification library by piping class and service",
+      "Keep component catalogs consistent between projects",
+      "Audit a library before it goes into live projects",
+    ],
+    sections: [
+      {
+        heading: "Outline",
+        body: [
+          "This is a placeholder for an advanced lesson. Replace the summary, objectives, notes and video ID once the lesson is recorded.",
+        ],
+      },
+    ],
+    tips: ["Advanced lessons are the reason learners create an account, so keep the notes as useful as the video."],
   },
 ];
 
