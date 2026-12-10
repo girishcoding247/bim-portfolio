@@ -46,7 +46,7 @@ export function Hero() {
             <MaskText
               as="h1"
               delay={0.25}
-              lines={["Engineering", "the future,", <span key="bim" className="relative inline-block">through <span className="text-accent">BIM.</span><SketchUnderline delay={1.4} /></span>]}
+              lines={[hero.headline[0], hero.headline[1], <span key="last" className="relative inline-block text-accent">{hero.headline[2]}<SketchUnderline delay={1.4} /></span>]}
               className="font-display text-[3.2rem] leading-[0.95] font-medium tracking-[-0.045em] text-ink sm:text-[5.4rem] lg:text-[6.2rem] xl:text-[7rem]"
             />
 
