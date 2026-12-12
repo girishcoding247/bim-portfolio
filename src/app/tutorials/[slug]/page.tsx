@@ -1,11 +1,11 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download as DownloadIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { auth } from "@/auth";
-import { getLesson, lessons, requiresAccount } from "@/content/tutorials";
+import { chapterFor, getLesson, lessons, requiresAccount } from "@/content/tutorials";
 import { youtube } from "@/content/site";
 import { isTodo } from "@/lib/utils";
 import { Reveal } from "@/components/ui/Reveal";
@@ -26,6 +26,30 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+/** Input files for the chapter. Shown once, after the chapter's last lesson. */
+function ChapterDownloads({ title, downloads }: { title: string; downloads: { label: string; file: string }[] }) {
+  return (
+    <Reveal className="mt-20 border-t border-ink pt-10">
+      <p className="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">Chapter downloads</p>
+      <h2 className="font-display mt-3 text-2xl font-medium tracking-tight text-ink">{title}</h2>
+      <ul className="mt-6 divide-y divide-line border-y border-line">
+        {downloads.map((d) => (
+          <li key={d.label} className="flex items-center justify-between gap-6 py-4">
+            <span className="text-[15px] text-ink-soft">{d.label}</span>
+            {isTodo(d.file) ? (
+              <span className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">Coming soon</span>
+            ) : (
+              <a href={d.file} download className="link-line inline-flex items-center gap-2 text-sm text-ink">
+                <DownloadIcon className="h-4 w-4" aria-hidden="true" /> Download
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Reveal>
+  );
+}
+
 async function LessonContent({ slug }: { slug: string }) {
   await connection();
   const lesson = getLesson(slug);
@@ -40,6 +64,7 @@ async function LessonContent({ slug }: { slug: string }) {
   const idx = lessons.findIndex((l) => l.slug === slug);
   const prev = lessons[idx - 1];
   const next = lessons[idx + 1];
+  const chapter = chapterFor(slug);
 
   return (
     <article>
@@ -64,56 +89,7 @@ async function LessonContent({ slug }: { slug: string }) {
         )}
       </Reveal>
 
-      <Reveal className="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-        <p className="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">By the end you will</p>
-        <ul className="space-y-4">
-          {lesson.objectives.map((o) => (
-            <li key={o} className="flex gap-4 text-[16px] leading-relaxed text-ink-soft">
-              <span className="mt-[11px] h-px w-4 shrink-0 bg-accent" aria-hidden="true" />
-              {o}
-            </li>
-          ))}
-        </ul>
-      </Reveal>
-
-      <div className="mt-16 space-y-16">
-        {lesson.sections.map((s, i) => (
-          <Reveal key={s.heading} className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-            <div>
-              <p className="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">Notes {i + 1}</p>
-              <h2 className="font-display mt-3 text-3xl leading-tight font-medium tracking-tight text-ink">{s.heading}</h2>
-            </div>
-            <div>
-              {s.body.map((p, k) => (
-                <p key={k} className="mb-5 text-[16px] leading-[1.75] text-ink-soft text-pretty">
-                  {p}
-                </p>
-              ))}
-              {s.steps && (
-                <ol className="mt-8 divide-y divide-line border-y border-line">
-                  {s.steps.map((step, k) => (
-                    <li key={step} className="grid grid-cols-[2.5rem_1fr] gap-3 py-4 text-[15px] leading-relaxed text-ink-soft">
-                      <span className="font-mono text-[11px] text-accent-ink">{String(k + 1).padStart(2, "0")}</span>
-                      {step}
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          </Reveal>
-        ))}
-      </div>
-
-      <Reveal className="mt-16 border-l-2 border-accent bg-surface p-8 sm:p-10">
-        <p className="font-mono text-[10px] tracking-[0.2em] text-accent-ink uppercase">Practical tips</p>
-        <ul className="mt-5 space-y-4">
-          {lesson.tips.map((t) => (
-            <li key={t} className="text-[15px] leading-relaxed text-ink-soft">
-              {t}
-            </li>
-          ))}
-        </ul>
-      </Reveal>
+      {chapter?.isLast && <ChapterDownloads title={chapter.chapter.title} downloads={chapter.chapter.downloads} />}
 
       <nav className="mt-24 grid border-t border-ink sm:grid-cols-2" aria-label="Lesson navigation">
         {prev ? (
